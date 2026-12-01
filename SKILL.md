@@ -1,12 +1,24 @@
 ---
 name: human-touch
-description: Relire et retravailler un rendu d'école ou d'université (notebook, rapport, dépôt Git d'un projet de groupe) pour qu'il respecte exactement la consigne, que tout soit juste, et qu'il soit écrit simplement, comme par des étudiants, sans traces d'agent IA. À utiliser quand l'utilisateur demande de « rendre plus humain », que « ça ne fasse pas IA », si c'est « humainement faisable », de relire un projet avant de l'envoyer au prof, de « tout corriger » ou de nettoyer un dépôt de projet.
+description: Relire et retravailler un rendu d'école ou d'université (notebook, rapport, mémoire, document Word ou PDF, slides, dépôt Git d'un projet de groupe), en français ou en anglais, pour qu'il respecte exactement la consigne, que tout soit juste, et qu'il soit écrit simplement, comme par des étudiants, sans traces d'agent IA. Sert aussi pour un texte court en anglais ou en français (lettre de motivation, réponse à un formulaire de candidature, README). À utiliser quand l'utilisateur demande de « rendre plus humain », « humanize », que « ça ne fasse pas IA » ou « does this sound like AI », si c'est « humainement faisable », de relire un projet ou un rapport avant de l'envoyer au prof, de « tout corriger » ou de nettoyer un dépôt de projet.
 ---
 
 # Human touch : un rendu d'école qui sonne humain
 
 Répondre dans la langue de l'utilisateur, sans tiret cadratin. Être franc : dire clairement ce qui est faux, trop
 compliqué ou risqué, même si l'idée vient de l'utilisateur.
+
+**Rendu en anglais** (rapport, README, notebook, lettre, formulaire) : lire aussi `references/anglais.md` (tics
+propres à l'anglais, règles d'écriture, exemples avant / après). Les règles de ce fichier restent valables.
+
+**Usage de l'IA déclaré** : si la consigne ou l'école demande de déclarer l'usage d'outils d'IA, le rappeler à
+l'utilisateur au début. Le but est un rendu juste, clair et compris par le groupe, pas de cacher un usage que le
+règlement oblige à déclarer.
+
+**Texte court** (un paragraphe, une lettre, une réponse de formulaire) : pas besoin de l'ordre de travail complet.
+Lancer `scripts/style.py` sur le texte, dire ce qui fait IA et pourquoi (en distinguant ce qui vient des règles de
+ce skill et ce qui vient du jugement général), puis proposer une version réécrite qui garde uniquement des faits
+vrais.
 
 ## Ce que « humain » veut dire
 
@@ -31,11 +43,12 @@ compliqué ou risqué, même si l'idée vient de l'utilisateur.
 1. **Lire la consigne exacte**, en entier : le sujet et les précisions données ensuite (annonces, mails). Vérifier
    qu'on a la dernière version et pas les fichiers d'un autre projet. Faire la liste des exigences avec leur page.
 2. **Tout inventorier.** Tous les fichiers suivis par Git, l'historique (`git log --format='%an <%ae> %s'`), les
-   branches, les métadonnées (auteur des PDF avec `pdfinfo`, métadonnées des notebooks).
-3. **Chercher les traces d'IA** avec `scripts/chercher_traces.sh <dépôt>` (liste plus bas). Lire en entier tout
-   fichier suspect.
+   branches, les métadonnées (auteur des PDF et des documents Office, métadonnées des notebooks).
+3. **Chercher les traces d'IA** avec `scripts/chercher_traces.py <dépôt>` (liste plus bas), puis le style avec
+   `scripts/style.py <dossier ou fichier>`. Lire en entier tout fichier suspect.
 4. **Conformité point par point** : tableau consigne / page / statut / détail.
-5. **Vérifier chaque chiffre du texte** contre les sorties (`scripts/nb_texte.py`). Recalculer les pourcentages,
+5. **Vérifier chaque chiffre du texte** contre les sorties (`scripts/verif_chiffres.py`, puis `scripts/nb_texte.py`
+   pour le contexte). Recalculer les pourcentages,
    écarts, rapports. Repérer les chiffres cités mais pas affichés à cet endroit (signe qu'ils viennent du test ou
    d'une autre exécution).
 6. **Faire d'abord un compte rendu à l'utilisateur**, sans rien changer, s'il ne demande que la relecture.
@@ -60,11 +73,18 @@ l'utilisateur.
   HTML/PDF générés, `drive_downloads.json`, matériel (« GTX 1660 Ti detected »), liens vers un Drive.
 - Métadonnées : auteur PDF « Préparation assistée par Codex », horodatages `iopub` de nbconvert dans les cellules,
   commentaires en anglais dans un projet en français (`.gitattributes` « Preserve bytes… »).
-- Historique Git : auteur « Codex AI assistant », messages du type « Consigner la réexécution… de [un membre] ».
+- Historique Git : auteur « Codex AI assistant », lignes `Co-Authored-By: Claude …` ou « Generated with … » dans le
+  corps des commits, messages du type « Consigner la réexécution… de [un membre] ».
   Supprimer un fichier ne l'enlève pas de l'historique : le dire à l'utilisateur.
 - Dans le texte : « Explication plausible : », « X change tout. », « Le choix vraiment décisif n'est pas…, mais… »,
   des gras partout, des « ≈ » partout (écrire « environ »), des tirets cadratins, des listes à puces pour tout, des
   sections identiques mot pour mot entre deux notebooks (dans le deuxième, renvoyer au premier).
+- Structures : deux-points en série (« X est simple : … » à chaque phrase), énumérations par trois partout,
+  « ce n'est pas X, mais Y », « non seulement… mais aussi », phrase-slogan en fin de paragraphe, phrases toutes de
+  la même longueur.
+- Vocabulaire gonflé : « crucial », « primordial », « incontournable », « véritable », « en outre », « par
+  ailleurs », « au cœur de », « mettre en lumière », « levier », « joue un rôle clé », « à l'ère de ». Un mot isolé
+  n'est pas grave ; c'est la répétition qui se voit. `scripts/style.py` les compte.
 
 ## Règles d'écriture
 
@@ -131,7 +151,19 @@ chaque membre.
 
 ## Scripts
 
-- `scripts/chercher_traces.sh <dépôt>` : traces d'IA dans les fichiers, les auteurs de commits, les PDF.
+Les scripts sont en Python (bibliothèque standard ; PyMuPDF facultatif pour les PDF). Les lancer avec `python -I`
+sous Windows (souvent `python3` n'y existe pas) et `python3 -I` ailleurs. Les chemins avec espaces sont acceptés.
+
+- `scripts/chercher_traces.py <dépôt ou dossier> [--tout]` : auteurs et corps des commits (Co-Authored-By),
+  fichiers suspects, signaux forts dans le texte, TODO en majuscules, tirets cadratins, notebooks (texte,
+  horodatages, métadonnées Colab), métadonnées des PDF, docx, pptx, xlsx. Les signaux faibles (agent, prompt,
+  assistant, llm) sont seulement comptés, car ils sont normaux dans un projet sur ces sujets. Marche aussi hors Git.
+  `chercher_traces.sh` reste disponible et appelle ce script.
+- `scripts/style.py <fichier ou dossier> [--langue fr|en] [--detail]` : tics d'écriture en français ou en anglais
+  (vocabulaire, deux-points, énumérations par trois, « pas X mais Y », tirets, gras, puces, régularité de la
+  longueur des phrases). Lit .md, .txt, .tex, .ipynb, .docx et .pdf. Donne des indices, pas un verdict.
+- `scripts/verif_chiffres.py <notebook> [--min 10]` : nombres du texte markdown introuvables dans les sorties, en
+  tenant compte de l'arrondi et des pourcentages.
 - `scripts/nb_texte.py <notebook>` : texte des cellules et des sorties, pour vérifier les chiffres.
 - `scripts/nb_nettoyer.py <notebook>...` : enlève les métadonnées d'exécution (horodatages nbconvert).
 - `scripts/nb_remplacer.py <notebook> <remplacements.json>` : corrige un passage du texte (cellules markdown) d'un
