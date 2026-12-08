@@ -1,6 +1,9 @@
 """Remplace des passages dans les cellules markdown d'un notebook (chaque ancien texte doit apparaître une seule fois).
-Usage : python3 -I nb_remplacer.py notebook.ipynb remplacements.json"""
+Usage : python -I nb_remplacer.py notebook.ipynb remplacements.json"""
 import json, sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 path, reps = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8"))
 nb = json.load(open(path, encoding="utf-8"))
 for old, new in reps:

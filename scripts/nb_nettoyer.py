@@ -1,7 +1,10 @@
 """Enlève les métadonnées d'exécution automatique (horodatages iopub de nbconvert) des cellules.
-Les sorties sont gardées. Usage : python3 -I nb_nettoyer.py <notebook.ipynb> [...]"""
+Les sorties sont gardées. Usage : python -I nb_nettoyer.py <notebook.ipynb> [...]"""
 import json
 import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 for path in sys.argv[1:]:
     with open(path, encoding="utf-8") as f:
